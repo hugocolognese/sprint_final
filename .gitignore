@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+.DS_Store
+Thumbs.db
+README.md
+DOCUMENTACAO_FUNCIONAL.md

@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque3D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+    <div class="layout-app">
+        <aside class="barra-lateral">
+            <a href="#" class="marca" onclick="trocarAba('filamentos'); return false;">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <rect x="2" y="2" width="24" height="24" rx="7" fill="#17243a" stroke="#3b82f6" stroke-width="1.6"/>
+                    <circle cx="14" cy="14" r="6.5" stroke="#22c55e" stroke-width="2"/>
+                    <circle cx="14" cy="14" r="2.2" fill="#3b82f6"/>
+                </svg>
+                <span>Estoque3D</span>
+            </a>
+
+            <nav class="nav-lateral" aria-label="Navegação principal">
+                <button type="button" class="nav-item ativa" id="btnAba-filamentos" onclick="trocarAba('filamentos')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <span>Filamentos</span>
+                </button>
+                <button type="button" class="nav-item" id="btnAba-impressoes" onclick="trocarAba('impressoes')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+                        <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>
+                    </svg>
+                    <span>Impressões</span>
+                </button>
+                <button type="button" class="nav-item" id="btnAba-calculadora" onclick="trocarAba('calculadora')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="4" y="3" width="16" height="18" rx="2"/>
+                        <path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>
+                    </svg>
+                    <span>Calculadora</span>
+                </button>
+                <button type="button" class="nav-item" id="btnAba-vendas" onclick="trocarAba('vendas')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                        <path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>
+                    </svg>
+                    <span>Vendas e produtos</span>
+                </button>
+                <button type="button" class="nav-item" id="btnAba-impressoras" onclick="trocarAba('impressoras')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="2"/>
+                        <path d="M7 16h10M12 8v5M9 11h6"/>
+                    </svg>
+                    <span>Impressoras</span>
+                </button>
+                <button type="button" class="nav-item" id="btnAba-insumos" onclick="trocarAba('insumos')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/>
+                        <path d="M3 8l9 5 9-5M12 13v8"/>
+                    </svg>
+                    <span>Insumos e histórico</span>
+                </button>
+            </nav>
+
+            <div class="rodape-lateral">
+                <button type="button" class="btn-lateral" id="btnTogglePlano" onclick="abrirModal('modalPlano')">Plano: Pro</button>
+                <button type="button" class="btn-lateral" id="btnToggleJwt" onclick="abrirModal('modalJwt')">Entrar (Admin)</button>
+            </div>
+        </aside>
+
+        <main class="conteudo-principal">
+            <header class="cabecalho-painel">
+                <div>
+                    <h1 id="tituloEmpresa">Meu Estoque 3D</h1>
+                    <p class="subtitulo-painel" id="subtituloPlano">Acompanhe bobinas, custos reais de produção e pronta entrega.</p>
+                </div>
+                <button type="button" class="btn-secundario" onclick="carregarTudo()">Atualizar dados</button>
+            </header>
+
+            <div id="avisoSistema" class="aviso-topo oculto" role="status"></div>
+
+            <section class="secao-painel" id="aba-filamentos">
+                <div class="cabecalho-secao">
+                    <h2>Estoque de filamentos</h2>
+                    <button type="button" class="btn-primario" id="btnAbrirFormFilamento" onclick="abrirNovoFilamento()">+ Cadastrar</button>
+                </div>
+
+                <div class="resumo-secao">
+                    <div class="cartao-metrica">
+                        <span class="metrica-rotulo">Filamentos em estoque</span>
+                        <strong class="metrica-valor destaque-azul numeros" id="cardGramas">0 g</strong>
+                        <span class="metrica-detalhe" id="cardBobinas">0 bobinas</span>
+                    </div>
+                </div>
+
+                <div class="painel-formulario oculto" id="painelFormFilamento">
+                    <h3 class="titulo-form" id="tituloFormFilamento">Nova bobina de filamento</h3>
+                    <input type="hidden" id="filId">
+                    <div class="grade-form">
+                        <div class="campo">
+                            <label for="filMarca">Marca</label>
+                            <input id="filMarca" placeholder="Ex: Voolt3D">
+                        </div>
+                        <div class="campo">
+                            <label for="filCor">Cor</label>
+                            <input id="filCor" placeholder="Ex: Azul claro">
+                        </div>
+                        <div class="campo">
+                            <label for="filHex">Cor visual</label>
+                            <input id="filHex" type="color" value="#3b82f6">
+                        </div>
+                        <div class="campo">
+                            <label for="filMaterial">Material</label>
+                            <div class="campo-com-botao">
+                                <select id="filMaterial"></select>
+                                <button type="button" class="btn-icone-campo" id="btnNovoMaterial" title="Adicionar novo material" onclick="alternarBoxNovoMaterial()">+</button>
+                            </div>
+                        </div>
+                        <div class="campo">
+                            <label for="filPesoInicial">Peso inicial (g)</label>
+                            <input id="filPesoInicial" type="number" min="1" step="1" value="1000" oninput="sincronizarPesoInicialFilamento()">
+                        </div>
+                        <div class="campo">
+                            <label for="filPesoAtual">Peso atual (g)</label>
+                            <input id="filPesoAtual" type="number" min="0" step="1" value="1000" oninput="marcarPesoAtualEditado()">
+                        </div>
+                        <div class="campo">
+                            <label for="filMinimo">Alerta mínimo (g)</label>
+                            <input id="filMinimo" type="number" min="0" step="1" value="200">
+                        </div>
+                        <div class="campo">
+                            <label for="filPreco">Preço de compra (R$)</label>
+                            <input id="filPreco" type="number" min="0.01" step="0.01" placeholder="110.00">
+                        </div>
+                        <div class="campo">
+                            <label for="filFrete">Frete (R$)</label>
+                            <input id="filFrete" type="number" min="0" step="0.01" value="0">
+                        </div>
+                        <div class="campo largo-3">
+                            <label for="filLocal">Localização</label>
+                            <input id="filLocal" placeholder="Ex: Drybox 1 ou Prateleira A2">
+                        </div>
+                    </div>
+
+                    <div class="box-edicao-inline oculto" id="boxNovoMaterial">
+                        <div class="grade-form">
+                            <div class="campo largo-2">
+                                <label for="matNome">Nome do novo material</label>
+                                <input id="matNome" placeholder="Ex: PETG CF">
+                            </div>
+                            <div class="campo">
+                                <label for="matTempBico">Temp. bico (°C)</label>
+                                <input id="matTempBico" type="number" min="0" max="450" value="220">
+                            </div>
+                            <div class="campo">
+                                <label for="matTempMesa">Temp. mesa (°C)</label>
+                                <input id="matTempMesa" type="number" min="0" max="150" value="70">
+                            </div>
+                        </div>
+                        <div class="acoes-form">
+                            <button type="button" class="btn-primario" onclick="cadastrarMaterial()">Salvar material</button>
+                            <button type="button" class="btn-secundario" onclick="alternarBoxNovoMaterial()">Cancelar</button>
+                        </div>
+                    </div>
+
+                    <div class="acoes-form">
+                        <button type="button" class="btn-primario" id="btnSalvarFilamento" onclick="salvarFilamento()">Cadastrar</button>
+                        <button type="button" class="btn-secundario" id="btnCancelarFilamento" onclick="limparFormFilamento(true)">Cancelar</button>
+                    </div>
+                </div>
+
+                <div class="tabela-envoltoria">
+                    <table class="tabela">
+                        <thead>
+                            <tr>
+                                <th>Cor</th>
+                                <th>Marca</th>
+                                <th>Material</th>
+                                <th>Peso restante</th>
+                                <th>Custo por grama</th>
+                                <th>Localização</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaFilamentos"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="secao-painel oculto" id="aba-impressoes">
+                <div class="cabecalho-secao">
+                    <h2>Controle de impressões</h2>
+                    <button type="button" class="btn-primario" onclick="alternarPainelForm('painelFormImpressao')">+ Nova impressão</button>
+                </div>
+
+                <div class="painel-formulario oculto" id="painelFormImpressao">
+                    <h3 class="titulo-form">Lançar nova impressão</h3>
+                    <div class="grade-form-3">
+                        <div class="campo largo-2">
+                            <label for="impNomePeca">Nome da peça</label>
+                            <input id="impNomePeca" placeholder="Ex: Suporte de fone">
+                        </div>
+                        <div class="campo">
+                            <label for="impQtd">Peças produzidas</label>
+                            <input id="impQtd" type="number" min="1" step="1" value="1">
+                        </div>
+                        <div class="campo">
+                            <label for="impFilamento">Filamento</label>
+                            <select id="impFilamento"></select>
+                        </div>
+                        <div class="campo">
+                            <label for="impImpressora">Impressora</label>
+                            <select id="impImpressora"></select>
+                        </div>
+                        <div class="campo">
+                            <label for="impGramas">Gramas consumidas</label>
+                            <input id="impGramas" type="number" min="0.1" step="0.1" value="50">
+                        </div>
+                        <div class="campo">
+                            <label for="impHorasVal">Tempo de impressão</label>
+                            <div class="relogio-compacto">
+                                <input type="number" id="impHorasVal" min="0" max="99" step="1" value="1" oninput="normalizarTimer('imp')" aria-label="Horas">
+                                <span>h</span>
+                                <input type="number" id="impMinutosVal" min="0" max="59" step="1" value="30" oninput="normalizarTimer('imp')" aria-label="Minutos">
+                                <span>min</span>
+                            </div>
+                        </div>
+                        <div class="campo">
+                            <label for="impStatus">Status</label>
+                            <select id="impStatus">
+                                <option value="Concluida">Concluída</option>
+                                <option value="Em Andamento">Em Andamento</option>
+                                <option value="Falha">Falha</option>
+                            </select>
+                        </div>
+                        <div class="campo">
+                            <label for="impProduto">Abastecer produto a pronta entrega</label>
+                            <select id="impProduto"></select>
+                        </div>
+                    </div>
+
+                    <div class="acoes-form">
+                        <button type="button" class="btn-primario" onclick="registrarImpressao()">Registrar impressão</button>
+                        <button type="button" class="btn-secundario" onclick="alternarPainelForm('painelFormImpressao', false)">Fechar</button>
+                    </div>
+                </div>
+
+                <div class="box-edicao-inline oculto" id="boxEditarImpressao">
+                    <input type="hidden" id="editImpId">
+                    <div class="grade-form-3">
+                        <div class="campo">
+                            <label for="editImpTexto">Impressão selecionada</label>
+                            <input id="editImpTexto" type="text" readonly>
+                        </div>
+                        <div class="campo">
+                            <label for="editImpStatus">Novo status</label>
+                            <select id="editImpStatus">
+                                <option value="Concluida">Concluída</option>
+                                <option value="Em Andamento">Em Andamento</option>
+                                <option value="Falha">Falha</option>
+                            </select>
+                        </div>
+                        <div class="campo">
+                            <label>Confirmar alteração</label>
+                            <div class="acoes-celula">
+                                <button type="button" class="btn-primario" onclick="salvarStatusImpressao()">Salvar status</button>
+                                <button type="button" class="btn-secundario" onclick="cancelarEdicaoImpressao()">Cancelar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tabela-envoltoria">
+                    <table class="tabela tabela-impressoes">
+                        <thead>
+                            <tr>
+                                <th>Peça</th>
+                                <th>Material</th>
+                                <th>Consumo</th>
+                                <th>Composição do custo</th>
+                                <th>Total / Hora</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaImpressoes"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="secao-painel oculto" id="aba-calculadora">
+                <div class="cabecalho-secao">
+                    <h2>Calculadora de preço de venda</h2>
+                </div>
+
+                <div class="grade-dupla">
+                    <div>
+                        <div class="grade-form-3">
+                            <div class="campo">
+                                <label for="calcFilamento">Filamento</label>
+                                <select id="calcFilamento"></select>
+                            </div>
+                            <div class="campo">
+                                <label for="calcImpressora">Impressora</label>
+                                <select id="calcImpressora"></select>
+                            </div>
+                            <div class="campo">
+                                <label for="calcGramas">Gramas estimadas</label>
+                                <input id="calcGramas" type="number" min="0.1" step="0.1" value="100">
+                            </div>
+                            <div class="campo">
+                                <label for="calcHorasVal">Tempo de impressão</label>
+                                <div class="relogio-compacto">
+                                    <input type="number" id="calcHorasVal" min="0" max="99" step="1" value="2" oninput="normalizarTimer('calc')" aria-label="Horas">
+                                    <span>h</span>
+                                    <input type="number" id="calcMinutosVal" min="0" max="59" step="1" value="0" oninput="normalizarTimer('calc')" aria-label="Minutos">
+                                    <span>min</span>
+                                </div>
+                            </div>
+                            <div class="campo">
+                                <label for="calcEmbalagem">Embalagem (R$)</label>
+                                <input id="calcEmbalagem" type="number" min="0" step="0.01" value="2.50">
+                            </div>
+                            <div class="campo">
+                                <label for="calcMargem">Lucro sobre o custo (%)</label>
+                                <input id="calcMargem" type="number" min="0" max="1000" value="30">
+                            </div>
+                            <div class="campo">
+                                <label for="calcCanal">Canal de venda</label>
+                                <select id="calcCanal">
+                                    <option value="Venda Direta">Venda direta (0%)</option>
+                                    <option value="Shopee">Shopee</option>
+                                    <option value="Mercado Livre">Mercado Livre</option>
+                                </select>
+                            </div>
+                            <div class="campo">
+                                <label for="calcTaxaPersonalizada">Taxa manual % (opcional)</label>
+                                <input id="calcTaxaPersonalizada" type="number" min="0" max="99" step="0.1" placeholder="Padrão do canal">
+                            </div>
+                            <div class="campo">
+                                <label>Marketplace</label>
+                                <label class="campo-check" for="calcIncluirTaxa">
+                                    <input id="calcIncluirTaxa" type="checkbox" checked>
+                                    <span>Incluir taxa no preço</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="acoes-form">
+                            <button type="button" class="btn-verde" onclick="calcularPreco()">Calcular preço sugerido</button>
+                        </div>
+                    </div>
+
+                    <div class="painel-resultado" id="resultadoCalculadora">
+                        <div class="resultado-destaque">
+                            <span>Preço sugerido de venda</span>
+                            <strong class="numeros" id="resPrecoSugerido">R$ 0,00</strong>
+                        </div>
+                        <ul class="lista-detalhes numeros" id="resListaDetalhes">
+                            <li><span>Canal selecionado</span><strong>Preencha e clique em calcular</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section class="secao-painel oculto" id="aba-vendas">
+                <div class="cabecalho-secao">
+                    <h2>Vendas e pronta entrega</h2>
+                    <div class="controle-segmentado" role="group" aria-label="Visão de vendas">
+                        <button type="button" class="ativo" id="subTabVendas-pedidos" onclick="trocarSubAbaVendas('pedidos')">Pedidos de venda</button>
+                        <button type="button" id="subTabVendas-produtos" onclick="trocarSubAbaVendas('produtos')">Produtos a pronta entrega</button>
+                    </div>
+                </div>
+
+                <div class="resumo-secao">
+                    <div class="cartao-metrica">
+                        <span class="metrica-rotulo">Lucro estimado</span>
+                        <strong class="metrica-valor destaque-verde numeros" id="cardLucro">R$ 0,00</strong>
+                    </div>
+                </div>
+
+                <div id="subVendasPedidos">
+                    <div class="barra-subacao">
+                        <button type="button" class="btn-verde" onclick="alternarPainelForm('painelFormVenda')">+ Novo pedido</button>
+                    </div>
+
+                    <div class="painel-formulario oculto" id="painelFormVenda">
+                        <h3 class="titulo-form">Adicionar pedido de venda</h3>
+                        <div class="grade-form">
+                            <div class="campo">
+                                <label for="vendaCanal">Canal</label>
+                                <select id="vendaCanal">
+                                    <option value="Shopee">Shopee</option>
+                                    <option value="Mercado Livre">Mercado Livre</option>
+                                    <option value="Venda Direta">Venda Direta</option>
+                                </select>
+                            </div>
+                            <div class="campo">
+                                <label for="vendaCodigo">Código do pedido</label>
+                                <input id="vendaCodigo" placeholder="Ex: SHP-2026-01">
+                            </div>
+                            <div class="campo largo-2">
+                                <label for="vendaProduto">Produto a pronta entrega</label>
+                                <select id="vendaProduto"></select>
+                            </div>
+                            <div class="campo">
+                                <label for="vendaQtd">Quantidade</label>
+                                <input id="vendaQtd" type="number" min="1" step="1" value="1">
+                            </div>
+                            <div class="campo">
+                                <label for="vendaValorUnitario">Valor unitário R$ (opcional)</label>
+                                <input id="vendaValorUnitario" type="number" min="0.01" step="0.01" placeholder="Padrão do produto">
+                            </div>
+                        </div>
+                        <div class="acoes-form">
+                            <button type="button" class="btn-verde" onclick="registrarVenda()">Adicionar pedido</button>
+                            <button type="button" class="btn-secundario" onclick="alternarPainelForm('painelFormVenda', false)">Cancelar</button>
+                        </div>
+                    </div>
+
+                    <div class="tabela-envoltoria">
+                        <table class="tabela">
+                            <thead>
+                                <tr>
+                                    <th>Canal</th>
+                                    <th>Pedido</th>
+                                    <th>Produto</th>
+                                    <th>Qtd</th>
+                                    <th>Valor bruto</th>
+                                    <th>Taxa</th>
+                                    <th>Valor líquido</th>
+                                    <th>Lucro estimado</th>
+                                    <th>Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaVendas"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="oculto" id="subVendasProdutos">
+                    <div class="barra-subacao">
+                        <button type="button" class="btn-primario" onclick="abrirNovoProduto()">+ Novo produto</button>
+                    </div>
+
+                    <div class="painel-formulario oculto" id="painelFormProduto">
+                        <h3 class="titulo-form" id="tituloFormProduto">Cadastrar produto a pronta entrega</h3>
+                        <input type="hidden" id="prodId">
+                        <div class="grade-form">
+                            <div class="campo largo-2">
+                                <label for="prodNome">Nome do produto</label>
+                                <input id="prodNome" placeholder="Ex: Suporte de Headset">
+                            </div>
+                            <div class="campo">
+                                <label for="prodSku">SKU</label>
+                                <input id="prodSku" placeholder="Ex: SH-002">
+                            </div>
+                            <div class="campo">
+                                <label for="prodFilamento">Filamento padrão</label>
+                                <select id="prodFilamento"></select>
+                            </div>
+                            <div class="campo">
+                                <label for="prodQtd">Quantidade em estoque</label>
+                                <input id="prodQtd" type="number" min="0" step="1" value="0">
+                            </div>
+                            <div class="campo">
+                                <label for="prodMinimo">Quantidade mínima</label>
+                                <input id="prodMinimo" type="number" min="0" step="1" value="2">
+                            </div>
+                            <div class="campo">
+                                <label for="prodCusto">Custo médio (R$)</label>
+                                <input id="prodCusto" type="number" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="campo">
+                                <label for="prodMargem">Margem (%)</label>
+                                <input id="prodMargem" type="number" min="0" max="95" step="0.1" value="30">
+                            </div>
+                            <div class="campo">
+                                <label for="prodPreco">Preço de venda (R$)</label>
+                                <input id="prodPreco" type="number" min="0.01" step="0.01" placeholder="59.90">
+                            </div>
+                        </div>
+                        <div class="acoes-form">
+                            <button type="button" class="btn-primario" id="btnSalvarProduto" onclick="salvarProduto()">Salvar produto</button>
+                            <button type="button" class="btn-secundario" id="btnCancelarProduto" onclick="limparFormProduto(true)">Cancelar</button>
+                        </div>
+                    </div>
+
+                    <div class="tabela-envoltoria">
+                        <table class="tabela">
+                            <thead>
+                                <tr>
+                                    <th>SKU</th>
+                                    <th>Produto</th>
+                                    <th>Estoque</th>
+                                    <th>Mínimo</th>
+                                    <th>Custo médio</th>
+                                    <th>Preço de venda</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaProdutos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="secao-painel oculto" id="aba-impressoras">
+                <div class="cabecalho-secao">
+                    <h2>Impressoras e tarifas</h2>
+                    <button type="button" class="btn-primario" onclick="abrirNovaImpressora()">+ Adicionar impressora</button>
+                </div>
+
+                <div class="painel-formulario oculto" id="painelFormImpressora">
+                    <h3 class="titulo-form" id="tituloFormImpressora">Cadastrar nova impressora</h3>
+                    <input type="hidden" id="prId">
+                    <div class="grade-form">
+                        <div class="campo">
+                            <label for="prNome">Nome</label>
+                            <input id="prNome" placeholder="Ex: Bambu A1">
+                        </div>
+                        <div class="campo">
+                            <label for="prModelo">Modelo</label>
+                            <input id="prModelo" placeholder="Ex: A1 Mini">
+                        </div>
+                        <div class="campo">
+                            <label for="prWatts">Potência (Watts)</label>
+                            <input id="prWatts" type="number" min="1" step="1" value="300">
+                        </div>
+                        <div class="campo">
+                            <label for="prValor">Valor de compra (R$)</label>
+                            <input id="prValor" type="number" min="1" step="0.01" value="3000">
+                        </div>
+                        <div class="campo">
+                            <label for="prVida">Vida útil (horas)</label>
+                            <input id="prVida" type="number" min="1" step="1" value="3000">
+                        </div>
+                        <div class="campo">
+                            <label for="prHoras">Horas trabalhadas</label>
+                            <input id="prHoras" type="number" min="0" step="0.1" value="0">
+                        </div>
+                        <div class="campo">
+                            <label for="prStatus">Status</label>
+                            <select id="prStatus">
+                                <option value="Livre">Livre</option>
+                                <option value="Imprimindo">Imprimindo</option>
+                                <option value="Manutencao">Manutenção</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="acoes-form">
+                        <button type="button" class="btn-verde" id="btnSalvarImpressora" onclick="salvarImpressora()">Adicionar impressora</button>
+                        <button type="button" class="btn-secundario" id="btnCancelarImpressora" onclick="limparFormImpressora(true)">Cancelar</button>
+                    </div>
+                </div>
+
+                <div class="tabela-envoltoria">
+                    <table class="tabela">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Modelo</th>
+                                <th>Potência</th>
+                                <th>Valor</th>
+                                <th>Vida útil</th>
+                                <th>Horas usadas</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaImpressoras"></tbody>
+                    </table>
+                </div>
+
+                <hr class="divisor">
+
+                <h3>Tarifas e configuração da operação</h3>
+                <div class="grade-form">
+                    <div class="campo largo-2">
+                        <label for="cfgNome">Nome da operação</label>
+                        <input id="cfgNome">
+                    </div>
+                    <div class="campo">
+                        <label for="cfgPlano">Plano ativo</label>
+                        <select id="cfgPlano">
+                            <option value="Basico">Básico (3 impressoras / 3 equipe)</option>
+                            <option value="Pro">Pro (10 impressoras / 10 equipe)</option>
+                            <option value="Farm">Farm (50 impressoras / 50 equipe)</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="cfgEnergia">Tarifa de energia (R$/kWh)</label>
+                        <input id="cfgEnergia" type="number" min="0.01" step="0.01">
+                    </div>
+                    <div class="campo">
+                        <label for="cfgHora">Valor por hora de impressão (R$)</label>
+                        <input id="cfgHora" type="number" min="0" step="0.01">
+                    </div>
+                    <div class="campo">
+                        <label for="cfgShopee">Taxa padrão Shopee (%)</label>
+                        <input id="cfgShopee" type="number" min="0" max="99" step="0.1">
+                    </div>
+                    <div class="campo">
+                        <label for="cfgML">Taxa padrão Mercado Livre (%)</label>
+                        <input id="cfgML" type="number" min="0" max="99" step="0.1">
+                    </div>
+                </div>
+                <div class="acoes-form">
+                    <button type="button" class="btn-primario" onclick="salvarConfiguracao()">Salvar configurações</button>
+                </div>
+            </section>
+
+            <section class="secao-painel oculto" id="aba-insumos">
+                <div class="cabecalho-secao">
+                    <h2>Insumos e movimentações</h2>
+                    <button type="button" class="btn-primario" onclick="abrirNovoInsumo()">+ Cadastrar insumo</button>
+                </div>
+
+                <div class="resumo-secao">
+                    <button type="button" class="cartao-metrica cartao-clicavel" id="btnCardAlertas" onclick="abrirModalAlertas()">
+                        <span class="metrica-topo">
+                            <span class="metrica-rotulo">Itens em alerta</span>
+                            <span class="metrica-acao">Ver alertas</span>
+                        </span>
+                        <strong class="metrica-valor destaque-alerta numeros" id="cardAlertas">0</strong>
+                    </button>
+                </div>
+
+                <div class="painel-formulario oculto" id="painelFormInsumo">
+                    <h3 class="titulo-form" id="tituloFormInsumo">Cadastrar insumo</h3>
+                    <input type="hidden" id="insId">
+                    <div class="grade-form">
+                        <div class="campo largo-2">
+                            <label for="insNome">Nome do insumo</label>
+                            <input id="insNome" placeholder="Ex: Caixa papelão 16x11x6">
+                        </div>
+                        <div class="campo">
+                            <label for="insCategoria">Categoria</label>
+                            <input id="insCategoria" placeholder="Ex: Embalagem">
+                        </div>
+                        <div class="campo">
+                            <label for="insQtd">Quantidade atual</label>
+                            <input id="insQtd" type="number" min="0" step="1" value="20">
+                        </div>
+                        <div class="campo">
+                            <label for="insMinimo">Quantidade mínima</label>
+                            <input id="insMinimo" type="number" min="0" step="1" value="10">
+                        </div>
+                        <div class="campo">
+                            <label for="insCusto">Custo unitário (R$)</label>
+                            <input id="insCusto" type="number" min="0.01" step="0.01" value="2.50">
+                        </div>
+                    </div>
+                    <div class="acoes-form">
+                        <button type="button" class="btn-primario" id="btnSalvarInsumo" onclick="salvarInsumo()">Cadastrar insumo</button>
+                        <button type="button" class="btn-secundario" id="btnCancelarInsumo" onclick="limparFormInsumo(true)">Cancelar</button>
+                    </div>
+                </div>
+
+                <div class="tabela-envoltoria">
+                    <table class="tabela">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Categoria</th>
+                                <th>Quantidade</th>
+                                <th>Mínimo</th>
+                                <th>Custo unitário</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaInsumos"></tbody>
+                    </table>
+                </div>
+
+                <hr class="divisor">
+
+                <div class="cabecalho-subsecao">
+                    <h3>Histórico de movimentações</h3>
+                    <div class="acoes-historico">
+                        <div class="controle-segmentado" role="group" aria-label="Filtrar movimentações">
+                            <button type="button" class="ativo" id="filtroMov-Todos" onclick="filtrarMovimentacoes('Todos')">Todos</button>
+                            <button type="button" id="filtroMov-Filamento" onclick="filtrarMovimentacoes('Filamento')">Filamentos</button>
+                            <button type="button" id="filtroMov-Produto" onclick="filtrarMovimentacoes('Produto')">Produtos</button>
+                            <button type="button" id="filtroMov-Insumo" onclick="filtrarMovimentacoes('Insumo')">Insumos</button>
+                        </div>
+                        <button type="button" class="btn-perigo-suave" id="btnLimparHistorico" onclick="limparHistoricoMovimentacoes()">Apagar histórico</button>
+                    </div>
+                </div>
+
+                <div class="box-edicao-inline oculto" id="boxEditarMovimentacao">
+                    <input type="hidden" id="editMovId">
+                    <input type="hidden" id="editMovTipoItem">
+                    <input type="hidden" id="editMovItemId">
+                    <div class="grade-form">
+                        <div class="campo">
+                            <label for="editMovItemTexto">Item</label>
+                            <input id="editMovItemTexto" type="text" readonly>
+                        </div>
+                        <div class="campo">
+                            <label for="editMovTipo">Tipo</label>
+                            <select id="editMovTipo">
+                                <option value="Entrada">Entrada</option>
+                                <option value="Saida">Saída</option>
+                            </select>
+                        </div>
+                        <div class="campo">
+                            <label for="editMovQtd">Quantidade</label>
+                            <input id="editMovQtd" type="number" min="0.01" step="0.01">
+                        </div>
+                        <div class="campo">
+                            <label for="editMovMotivo">Descrição</label>
+                            <input id="editMovMotivo" type="text">
+                        </div>
+                    </div>
+                    <div class="acoes-form">
+                        <button type="button" class="btn-primario" onclick="salvarMovimentacaoEditada()">Salvar alteração</button>
+                        <button type="button" class="btn-secundario" onclick="cancelarEdicaoMovimentacao()">Cancelar</button>
+                    </div>
+                </div>
+
+                <div class="tabela-envoltoria">
+                    <table class="tabela">
+                        <thead>
+                            <tr>
+                                <th>Data e hora</th>
+                                <th>Item</th>
+                                <th>Categoria</th>
+                                <th>Tipo</th>
+                                <th>Quantidade</th>
+                                <th>Descrição</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaMovimentacoes"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal-fundo oculto" id="modalJwt" onclick="fecharModalPeloFundo(event, 'modalJwt')">
+        <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="tituloModalJwt">
+            <div class="cabecalho-secao">
+                <h2 id="tituloModalJwt">Acesso e autenticação</h2>
+                <button type="button" class="btn-secundario" onclick="fecharModal('modalJwt')">Fechar</button>
+            </div>
+
+            <div class="controle-segmentado auth-tabs" role="group" aria-label="Opções de acesso">
+                <button type="button" class="ativo" id="tabAuthEntrar" onclick="trocarAbaAuth('entrar')">Entrar</button>
+                <button type="button" id="tabAuthCriar" onclick="trocarAbaAuth('criar')">Criar usuário</button>
+            </div>
+
+            <div id="avisoModalJwt" class="aviso-topo oculto"></div>
+
+            <div id="painelAuthEntrar">
+                <div class="grade-modal">
+                    <div class="campo">
+                        <label for="campoUsuario">Usuário</label>
+                        <input type="text" id="campoUsuario" placeholder="admin" onkeydown="verificarEnterLogin(event)">
+                    </div>
+                    <div class="campo">
+                        <label for="campoSenha">Senha</label>
+                        <input type="password" id="campoSenha" placeholder="Sua senha" onkeydown="verificarEnterLogin(event)">
+                    </div>
+                    <div class="campo">
+                        <label for="campoToken">Token JWT ativo (opcional)</label>
+                        <input type="text" id="campoToken" placeholder="Gerado automaticamente ao entrar">
+                    </div>
+                </div>
+                <div class="acoes-form">
+                    <button type="button" class="btn-primario" onclick="gerarToken()">Entrar e gerar token</button>
+                    <button type="button" class="btn-perigo-suave oculto" id="btnSairJwt" onclick="sairSessao()">Sair</button>
+                </div>
+            </div>
+
+            <div class="oculto" id="painelAuthCriar">
+                <div class="grade-modal">
+                    <div class="campo">
+                        <label for="regUsuario">Nome de usuário</label>
+                        <input type="text" id="regUsuario" placeholder="Ex: novo_admin">
+                    </div>
+                    <div class="campo">
+                        <label for="regSenha">Senha</label>
+                        <input type="password" id="regSenha" placeholder="Crie uma senha">
+                    </div>
+                    <div class="campo">
+                        <label for="regPerfil">Perfil de acesso</label>
+                        <select id="regPerfil">
+                            <option value="Admin">Admin (acesso total)</option>
+                            <option value="Operador">Operador (cadastros e impressões)</option>
+                            <option value="Visualizador">Visualizador (somente leitura)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="acoes-form">
+                    <button type="button" class="btn-verde" onclick="registrarUsuario()">Criar e entrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-fundo oculto" id="modalAlertas" onclick="fecharModalPeloFundo(event, 'modalAlertas')">
+        <div class="modal-caixa modal-largo" role="dialog" aria-modal="true" aria-labelledby="tituloModalAlertas">
+            <div class="cabecalho-secao">
+                <h2 id="tituloModalAlertas">Itens em alerta de estoque</h2>
+                <button type="button" class="btn-secundario" onclick="fecharModal('modalAlertas')">Fechar</button>
+            </div>
+            <div class="tabela-envoltoria">
+                <table class="tabela">
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th>Item</th>
+                            <th>Atual / Mínimo</th>
+                            <th>Status</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaAlertas"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-fundo oculto" id="modalPlano" onclick="fecharModalPeloFundo(event, 'modalPlano')">
+        <div class="modal-caixa modal-largo" role="dialog" aria-modal="true" aria-labelledby="tituloModalPlano">
+            <div class="cabecalho-secao">
+                <h2 id="tituloModalPlano">Alterar plano da operação</h2>
+                <button type="button" class="btn-secundario" onclick="fecharModal('modalPlano')">Fechar</button>
+            </div>
+            <div class="grade-planos">
+                <div class="opcao-plano" id="cardPlano-Basico">
+                    <h3>Básico</h3>
+                    <p>Até 3 impressoras e 3 pessoas na equipe.</p>
+                    <button type="button" class="btn-primario" id="btnPlano-Basico" onclick="trocarPlanoRapido('Basico')">Ativar Básico</button>
+                </div>
+                <div class="opcao-plano" id="cardPlano-Pro">
+                    <h3>Pro</h3>
+                    <p>Até 10 impressoras e 10 pessoas na equipe.</p>
+                    <button type="button" class="btn-primario" id="btnPlano-Pro" onclick="trocarPlanoRapido('Pro')">Ativar Pro</button>
+                </div>
+                <div class="opcao-plano" id="cardPlano-Farm">
+                    <h3>Farm</h3>
+                    <p>Até 50 impressoras e 50 pessoas na equipe.</p>
+                    <button type="button" class="btn-primario" id="btnPlano-Farm" onclick="trocarPlanoRapido('Farm')">Ativar Farm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
